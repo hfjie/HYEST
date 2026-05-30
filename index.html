@@ -1,0 +1,286 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎂 生日幸运抽奖</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "微软雅黑", "Microsoft YaHei", sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(145deg, #ffe8ef, #fff0f8);
+            padding: 30px 15px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        h1 {
+            color: #e85a8c;
+            font-size: 28px;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 6px #ffffff;
+            text-align: center;
+            letter-spacing: 2px;
+        }
+
+        .host-tip {
+            font-size: 18px;
+            color: #d14778;
+            font-weight: bold;
+            margin-bottom: 20px;
+            background: #fff;
+            padding: 8px 20px;
+            border-radius: 30px;
+            box-shadow: 0 3px 10px rgba(232, 90, 140, 0.2);
+        }
+
+        .input-box {
+            background: #ffffff;
+            padding: 18px;
+            border-radius: 18px;
+            box-shadow: 0 4px 16px rgba(232, 90, 140, 0.15);
+            width: 100%;
+            max-width: 520px;
+            margin-bottom: 15px;
+        }
+
+        .input-box p {
+            margin-bottom: 10px;
+            color: #886775;
+            font-size: 15px;
+        }
+
+        .input-box select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #f8d6e3;
+            border-radius: 12px;
+            font-size: 15px;
+            background: #fff;
+            color: #555;
+            outline: none;
+        }
+
+        /* 👇👇👇 这里修复手机不换行！核心优化 👇👇👇 */
+        .prize-box {
+            display: flex;
+            gap: 10px;
+            flex-wrap: nowrap !important;
+            justify-content: center;
+            margin: 20px 0;
+            width: 100%;
+            max-width: 380px;
+        }
+
+        .prize {
+            width: 100px;
+            height: 120px;
+            background: #fff;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            font-weight: bold;
+            color: #794a5e;
+            box-shadow: 0 5px 14px rgba(232, 90, 140, 0.18);
+            transition: all 0.3s ease;
+            border: 2px solid #ffe4ee;
+            flex-shrink: 0;
+        }
+
+        .prize.win {
+            background: #fff9c4;
+            color: #d86018;
+            transform: scale(1.1);
+            box-shadow: 0 0 20px #ffd770;
+            animation: bounce 0.6s infinite alternate;
+            border-color: #ffd770;
+        }
+
+        @keyframes bounce {
+            from { transform: scale(1.05); }
+            to { transform: scale(1.12); }
+        }
+
+        .current-user {
+            font-size: 18px;
+            color: #d14778;
+            font-weight: bold;
+            margin: 10px 0;
+            text-align: center;
+        }
+
+        .btn-group {
+            margin: 15px 0;
+            display: flex;
+            gap: 12px;
+        }
+
+        button {
+            padding: 12px 28px;
+            font-size: 16px;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        #startBtn {
+            background: linear-gradient(135deg, #e85a8c, #f078a3);
+            color: #fff;
+            box-shadow: 0 4px 12px rgba(232, 90, 140, 0.35);
+        }
+
+        #resetBtn {
+            background: #f8c8da;
+            color: #b84a70;
+        }
+
+        button:disabled {
+            background: #e0e0e0 !important;
+            color: #999 !important;
+        }
+
+        .result-list {
+            width: 100%;
+            max-width: 520px;
+            background: #ffffff;
+            border-radius: 18px;
+            padding: 18px;
+            margin-top: 15px;
+            box-shadow: 0 4px 16px rgba(232, 90, 140, 0.15);
+        }
+
+        .result-list h3 {
+            color: #d14778;
+            margin-bottom: 12px;
+            font-size: 18px;
+        }
+
+        .result-item {
+            font-size: 16px;
+            line-height: 2;
+            color: #664856;
+            border-bottom: 1px dashed #f0d8e2;
+        }
+    </style>
+</head>
+<body>
+    <h1>🎂 生日快乐 · 幸运抽奖 🎂</h1>
+    <div class="host-tip" id="hostShow">请选择本场寿星</div>
+
+    <div class="input-box">
+        <p>✨ 选择寿星</p>
+        <select id="hostSelect">
+            <option value="">请选择</option>
+            <option value="飞飞">飞飞</option>
+            <option value="文文">文文</option>
+            <option value="橙子">橙子</option>
+            <option value="丛丛">丛丛</option>
+            <option value="糊糊">糊糊</option>
+        </select>
+    </div>
+
+    <div class="prize-box">
+        <div class="prize">666元</div>
+        <div class="prize">777元</div>
+        <div class="prize">888元</div>
+    </div>
+
+    <div class="current-user" id="currentTip">请先选择寿星，再开始抽奖</div>
+
+    <div class="btn-group">
+        <button id="startBtn">开始抽奖</button>
+        <button id="resetBtn">重置</button>
+    </div>
+
+    <div class="result-list">
+        <h3>📝 抽奖记录</h3>
+        <div id="resultBox"></div>
+    </div>
+
+<script>
+    const allMember = ["飞飞", "文文", "橙子", "丛丛", "糊糊"];
+    const prizeArr = ["666元", "777元", "888元"];
+    const prizeDom = document.querySelectorAll('.prize');
+
+    const hostSelect = document.getElementById('hostSelect');
+    const hostShow = document.getElementById('hostShow');
+    const startBtn = document.getElementById('startBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const currentTip = document.getElementById('currentTip');
+    const resultBox = document.getElementById('resultBox');
+
+    let hostName = "";
+    let memberList = [];
+    let nowIndex = 0;
+
+    function clearStyle() {
+        prizeDom.forEach(item => item.classList.remove('win'));
+    }
+
+    function drawOne(name) {
+        clearStyle();
+        currentTip.innerText = `${hostName} 正在为【${name}】抽奖中...`;
+        startBtn.disabled = true;
+
+        setTimeout(() => {
+            const rnd = Math.floor(Math.random() * prizeArr.length);
+            const winPrize = prizeArr[rnd];
+            prizeDom[rnd].classList.add('win');
+
+            const div = document.createElement('div');
+            div.className = 'result-item';
+            div.innerText = `${name}：${winPrize}`;
+            resultBox.appendChild(div);
+
+            nowIndex++;
+            if (nowIndex >= memberList.length) {
+                currentTip.innerText = '✅ 所有人员抽奖完毕！';
+                startBtn.disabled = false;
+            } else {
+                currentTip.innerText = `已完成，下一位：${memberList[nowIndex]}`;
+                startBtn.disabled = false;
+            }
+        }, 1000);
+    }
+
+    startBtn.addEventListener('click', () => {
+        if (nowIndex === 0) {
+            hostName = hostSelect.value;
+            if (!hostName) {
+                alert('请先选择寿星！');
+                return;
+            }
+            memberList = allMember.filter(name => name !== hostName);
+            hostShow.innerText = `🎈 本场寿星：${hostName}`;
+        }
+
+        if (nowIndex < memberList.length) {
+            drawOne(memberList[nowIndex]);
+        }
+    });
+
+    resetBtn.addEventListener('click', () => {
+        hostName = "";
+        memberList = [];
+        nowIndex = 0;
+        hostSelect.value = "";
+        hostShow.innerText = '请选择本场寿星';
+        clearStyle();
+        currentTip.innerText = '请先选择寿星，再开始抽奖';
+        resultBox.innerHTML = '';
+        startBtn.disabled = false;
+    });
+</script>
+</body>
+</html>
